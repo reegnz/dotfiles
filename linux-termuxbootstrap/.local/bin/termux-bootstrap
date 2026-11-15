@@ -23,7 +23,7 @@ install_packages() {
   export DEBIAN_FRONTEND=noninteractive
   pkg update -y
   pkg upgrade -y -o Dpkg::Options::="--force-confnew"
-  pkg install -y zsh git stow neovim ripgrep fd gh nodejs
+  pkg install -y zsh git stow neovim ripgrep fd gh nodejs termux-services
 }
 
 install_dotfiles() {
@@ -46,9 +46,9 @@ install_dotfiles() {
 }
 
 install_pi() {
-  # official install command; global prefix (~/.local) comes from the
-  # stowed ~/.npmrc, so the pi bin lands in ~/.local/bin
-  npm install -g --ignore-scripts @earendil-works/pi-coding-agent
+  # pi-pocket bundles the pi coding agent; global prefix (~/.local) comes
+  # from the stowed ~/.npmrc, so the pi-pocket bin lands in ~/.local/bin
+  npm install -g --ignore-scripts pi-pocket
 }
 
 install_font() {
@@ -68,9 +68,25 @@ install_antidote() {
   fi
 }
 
+install_service() {
+  # run pi-pocket under runit (termux-services); local access, port 8787
+  local svc="$PREFIX/var/service/pi-pocket"
+  mkdir -p "$svc/log" "$PREFIX/var/log/sv/pi-pocket"
+  cat > "$svc/run" <<'EOF'
+#!/data/data/com.termux/files/usr/bin/sh
+export PATH="$HOME/.local/bin:/data/data/com.termux/files/usr/bin:$PATH"
+exec pi-pocket --access local -y --port 8787 2>&1
+EOF
+  cat > "$svc/log/run" <<'EOF'
+#!/data/data/com.termux/files/usr/bin/sh
+exec svlogd /data/data/com.termux/files/usr/var/log/sv/pi-pocket
+EOF
+  chmod +x "$svc/run" "$svc/log/run"
+}
+
 smoke_test() {
   local failed=0 bin
-  for bin in zsh git stow nvim rg fd gh node pi; do
+  for bin in zsh git stow nvim rg fd gh node pi-pocket; do
     if ! command -v "$bin" >/dev/null; then
       echo "smoke test FAILED: $bin not found in PATH" >&2
       failed=1
@@ -82,6 +98,10 @@ smoke_test() {
   fi
   if [[ ! -d "${ZDOTDIR:-$HOME}/.antidote/.git" ]]; then
     echo "smoke test FAILED: antidote not cloned" >&2
+    failed=1
+  fi
+  if [[ ! -x "$PREFIX/var/service/pi-pocket/run" ]]; then
+    echo "smoke test FAILED: pi-pocket service run script missing" >&2
     failed=1
   fi
   [[ "$failed" -eq 0 ]] || exit 1
@@ -103,6 +123,9 @@ main() {
 
   step "pi coding agent"
   install_pi
+
+  step "pi-pocket service"
+  install_service
 
   step "MesloLGS NF font"
   install_font
