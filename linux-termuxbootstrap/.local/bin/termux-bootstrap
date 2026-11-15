@@ -46,13 +46,9 @@ install_dotfiles() {
 }
 
 install_pi() {
-  # managed pi installs refuse to be replaced by the curl installer,
-  # so update in place when it already exists
-  if [[ -x "$HOME/.pi/agent/bin/pi" ]]; then
-    "$HOME/.pi/agent/bin/pi" update
-  else
-    curl -fsSL https://pi.dev/install.sh | sh
-  fi
+  # official install command; global prefix (~/.local) comes from the
+  # stowed ~/.npmrc, so the pi bin lands in ~/.local/bin
+  npm install -g --ignore-scripts @earendil-works/pi-coding-agent
 }
 
 install_font() {
