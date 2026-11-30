@@ -132,6 +132,11 @@ export default function (pi: ExtensionAPI) {
 		label: "Skill search",
 		description:
 			"Search the personal skill library for stored procedures, project facts and gotchas. Call with a query before repeating multi-step work. Empty query lists the library.",
+		promptSnippet: "Search the personal skill library (stored procedures, project facts, gotchas) before multi-step work",
+		promptGuidelines: [
+			"Use skill_search before any multi-step task, unfamiliar project or tool, or error you may have seen before. Pass the key terms (tool, project, error) as query.",
+			"skill_search returns only name, description and path. Use read on the returned path to get the full procedure before following it.",
+		],
 		parameters: Type.Object({ query: Type.Optional(Type.String({ description: "Keywords to match against skill names and descriptions" })) }),
 		async execute(_id, params) {
 			const query = params.query ?? "";

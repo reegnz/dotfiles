@@ -72,8 +72,9 @@ guard allows one review at a time. Errors appear as warnings.
 
 ## The `skill_search` tool
 
-- `query` (optional): keywords matched against skill names and
-  descriptions. The top 3 matches are returned with their full text.
+- `query` (optional): keywords matched against skill names, descriptions
+  and bodies. The top 3 matches are returned as name, description and
+  path. The agent reads the path to get the full procedure.
 - Empty query: returns the first 3 skills in the library.
 - No match: returns `No matching skills.`
 
@@ -116,8 +117,9 @@ away. Nothing is cached, and skills do not enter the system prompt.
   or SQLite FTS5 past about 200 skills.
 - **The reviewer gets the whole library.** This works for about 50
   skills. Past that, pass only an index and fetch the relevant bodies.
-- **Nothing forces the agent to call `skill_search`.** Its description
-  must be clear about when to use it.
+- **Nothing forces the agent to call `skill_search`.** The tool's
+  `promptSnippet` and `promptGuidelines` put it in the system prompt
+  (`<tools>` and `<rules>`), with when and how to search.
 - **Skills are not reviewed by a human.** The reviewer can write a
   wrong or stale procedure, and it will influence later sessions. Check
   skills marked `generated-by: skill-loop` now and then. Use
