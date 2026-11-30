@@ -1,3 +1,4 @@
 {
-  "searchProvider": "duckduckgo"
+  "searchProvider": "searxng",
+  "searxngBaseUrl": "http://localhost:8888"
 }
