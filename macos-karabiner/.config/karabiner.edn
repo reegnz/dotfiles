@@ -25,8 +25,7 @@
  ;; getting app id's with eg: osascript -e 'id of app "Slack"'
  :applications {:Slack ["^com\\.tinyspeck\\.slackmacgap$"]
                 :Zoom ["^us\\.zoom\\.xos$"]
-                :iTerm ["^com\\.googlecode\\.iterm2$"]
-                :Terminals ["^com\\.googlecode\\.iterm2$" "^org\\.alacritty$"]
+                :Terminals ["^com\\.mitchellh\\.ghostty$"]
                 :Chrome ["^com\\.google\\.Chrome$"]
                 :Firefox ["^org\\.mozilla\\.firefox$"]
                 :Browsers ["^com\\.google\\.Chrome$" "^org\\.mozilla\\.firefox$"]}

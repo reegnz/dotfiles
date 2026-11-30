@@ -183,8 +183,6 @@ cask "handy"
 cask "homebrew-app"
 # Tool to optimise images to a smaller size
 cask "imageoptim"
-# Terminal emulator as alternative to Apple's Terminal app
-cask "iterm2"
 # Keyboard customiser
 cask "karabiner-elements"
 # Open-source keystroke visualiser
