@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # tmux session picker.
 #
-# Step 1  pick a directory (alt-c rotates zoxide / fd / ghq sources).
+# Step 1  pick a directory (starts on ghq repos; alt-c rotates repos -> zoxide -> dirs).
 # Step 2  if it's a git repo with commits, drill into its branches; opening one
 #         lands in a per-worktree window. Otherwise switch to / create the repo
 #         or directory's "default" session.
@@ -30,12 +30,12 @@ fi
 # ── Step 1: pick a directory ────────────────────────────────────────────────
 while :; do
 path=$(
-  fzf --ansi --disabled --tmux 'center,90%,90%' --layout=reverse --info=inline --keep-right \
+  fzf --ansi --tmux 'center,90%,90%' --layout=reverse --info=inline --keep-right \
     --accept-nth 2.. \
-    --prompt 'zoxide > ' \
+    --prompt 'repos > ' \
     --header 'alt-c: source   alt-d: kill session   alt-p: preview' \
     --preview "$preview {2..}" --preview-window '25%,~1' \
-    --bind "start:reload($dir_source list zoxide)" \
+    --bind "start:unbind(change)+reload($dir_source list repos)" \
     --bind "change:reload($dir_source list zoxide {q})" \
     --bind "alt-c:transform:$dir_source cycle" \
     --bind "alt-d:execute-silent($kill_session {2..})+transform:$dir_source reload" \
@@ -83,7 +83,7 @@ action=$(fzf --ansi --tmux 'center,90%,90%' --layout=reverse --info=inline --kee
   --prompt 'branches(local) > ' --border --border-label "$label" \
   --header 'enter: open   alt-p: toggle PRs   alt-c: create   alt-d: delete   ctrl-f: fetch   ctrl-p: pull   ctrl-r: toggle remotes   esc: back' \
   --bind "start:reload($branch_source '$root')" \
-  --bind "enter:become($picker_open '$root' {2})" \
+  --bind "enter:become($picker_open '$root' {2} {3})" \
   --bind "alt-p:transform:$picker_toggle '$root'" \
   --bind "alt-c:execute-silent($picker_action create '$root' {q})+transform:$picker_reload '$root'" \
   --bind "alt-d:execute($picker_action remove '$root' {2})+transform:$picker_reload '$root'" \

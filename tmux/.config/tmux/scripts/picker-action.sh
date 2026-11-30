@@ -6,6 +6,8 @@ set -uo pipefail
 action="${1:?usage: picker-action.sh action repo-root [value]}"
 root="${2:?usage: picker-action.sh action repo-root [value]}"
 value="${3:-}"
+# Remote-only rows show "<none>" in place of a branch; nothing to remove or pull.
+[[ "$value" == "<none>" ]] && exit 0
 here="$(dirname "$0")"
 
 case "${FZF_PROMPT:-}" in

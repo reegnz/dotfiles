@@ -9,8 +9,18 @@
 #       Print the fzf action to re-list the current source.
 #
 # cycle/reload read $FZF_PROMPT (fzf exports it to transform bindings) to learn
-# the current source. Sources rotate zoxide -> dirs -> repos -> zoxide: zoxide is
+# the current source. Sources rotate repos -> zoxide -> dirs -> repos: zoxide is
 # query-driven (fzf forwards its query), dirs/repos use fzf's own fuzzy search.
+
+# Repos ranked by zoxide frecency, then the rest in ghq order. Matching against
+# ghq's list drops worktrees (zoxide knows them, ghq doesn't).
+repos() {
+  local all ranked
+  all=$(ghq list -p)
+  ranked=$(zoxide query --list 2>/dev/null | grep -Fxf <(printf '%s\n' "$all") || true)
+  [ -n "$ranked" ] && printf '%s\n' "$ranked"
+  printf '%s\n' "$all" | grep -Fvxf <(printf '%s\n' "$ranked") || true
+}
 set -eu
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -20,8 +30,8 @@ annotate="$here/annotate-dirs.sh"
 current_source() {
   case "${FZF_PROMPT:-zoxide}" in
     dirs*)  echo dirs ;;
-    repos*) echo repos ;;
-    *)      echo zoxide ;;
+    zoxide*) echo zoxide ;;
+    *)      echo repos ;;
   esac
 }
 
@@ -30,7 +40,7 @@ case "${1:?usage: dir-source.sh list|cycle|reload}" in
     case "${2:?usage: dir-source.sh list <source> [query]}" in
       zoxide) zoxide query --list -- ${3:-} ;;
       dirs)   fd --follow --hidden --type d --color=always . "$HOME" ;;
-      repos)  ghq list -p ;;
+      repos)  repos ;;
     esac | "$annotate"
     ;;
   cycle)
