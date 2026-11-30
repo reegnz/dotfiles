@@ -4,3 +4,4 @@ theme = Gruvbox Dark Hard
 copy-on-select = false
 mouse-hide-while-typing = true
 macos-option-as-alt = left
+shell-integration = zsh
